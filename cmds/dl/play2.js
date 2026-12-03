@@ -24,27 +24,36 @@ export default {
 
       msg.react('🎬').catch(() => {})
 
-      const video = await searchYouTube(query)
-      if (!video) {
-        msg.react('❌').catch(() => {})
-        return msg.reply('⚡ No encontré resultados para tu búsqueda.')
-      }
-
       const quality = wantHd ? '720' : '360'
 
-      // Descargar directo sin esperar a subir una tarjeta separada (doble velocidad)
-      const dl = await downloadYouTubeVideo(video.url, quality)
+      // Si viene link directo (ej. al tocar el botón de .play), arranca descarga SIN esperar búsqueda
+      const directMatch = query.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/|v\/))([a-zA-Z0-9_-]{11})/)
+      let ytUrl = directMatch ? `https://youtu.be/${directMatch[1]}` : null
+      let video = null
+
+      if (!ytUrl) {
+        video = await searchYouTube(query)
+        if (!video) {
+          msg.react('❌').catch(() => {})
+          return msg.reply('⚡ No encontré resultados para tu búsqueda.')
+        }
+        const idM = String(video.url).match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([a-zA-Z0-9_-]{11})/)
+        ytUrl = idM ? `https://youtu.be/${idM[1]}` : video.url
+      }
+
+      // Descargar directo (si vino del botón de .play, el enlace MP4 ya está precalentado en caché)
+      const dl = await downloadYouTubeVideo(ytUrl, quality)
       const videoBuf = await fetchMediaBuffer(dl.download, {
         timeout: 45_000,
         maxBytes: 120 * 1024 * 1024,
       })
 
-      const safeTitle = (dl.title || video.title).replace(/[\\/:*?"<>|]/g, '').slice(0, 65) || 'video'
+      const finalTitle = dl.title || video?.title || 'Video de YouTube'
+      const safeTitle = finalTitle.replace(/[\\/:*?"<>|]/g, '').slice(0, 65) || 'video'
       const caption =
 `╭━━〔 🎬 *GOJO VIDEO* ⚡ 〕━━╮
-┃ ✦ *Título:* ${dl.title || video.title}
-┃ ◈ *Canal:* ${video.author}
-${video.duration ? `┃ ◈ *Duración:* ${video.duration}\n` : ''}┃ ◈ *Calidad:* ${dl.quality || `${quality}p`}
+┃ ✦ *Título:* ${finalTitle}
+${video?.author ? `┃ ◈ *Canal:* ${video.author}\n` : ''}${video?.duration || dl.duration ? `┃ ◈ *Duración:* ${video?.duration || dl.duration}\n` : ''}┃ ◈ *Calidad:* ${dl.quality || `${quality}p`}
 ╰━━━━━━━━━━━━━━━━━━━━━━╯`
 
       const asDoc = videoBuf.length > MAX_VIDEO_STREAM

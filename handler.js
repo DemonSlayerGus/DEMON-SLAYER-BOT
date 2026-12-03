@@ -13,26 +13,48 @@ export default async (sock, msg) => {
   const sender = msg.sender;
   let body = msg.body || '';
 
-  // ✅ DETECTAR BOTONES DE RESPUESTA RÁPIDA
-  if (msg.message?.buttonsResponseMessage) {
-    const btnId = msg.message.buttonsResponseMessage.selectedButtonId;
-    if (btnId) {
-      msg.text = btnId;
-      msg.body = btnId;
-      body = btnId;
-      console.log("🔘 Botón presionado:", btnId);
-    }
+  // ✅ DETECTAR BOTONES INTERACTIVOS (nativeFlow / quick_reply / buttons / template / list)
+  const interactiveResp =
+    msg.message?.interactiveResponseMessage ||
+    (msg.msg?.nativeFlowResponseMessage ? msg.msg : null);
+  if (interactiveResp?.nativeFlowResponseMessage?.paramsJson) {
+    try {
+      const parsed = JSON.parse(interactiveResp.nativeFlowResponseMessage.paramsJson);
+      const flowId = parsed?.id || parsed?.selectedId || parsed?.selectedRowId;
+      if (flowId) {
+        msg.text = String(flowId);
+        msg.body = String(flowId);
+        body = String(flowId);
+        console.log("🔘 Botón interactivo presionado:", flowId);
+      }
+    } catch {}
   }
 
-  // ✅ DETECTAR RESPUESTAS DE LISTA
-  if (msg.message?.listResponseMessage) {
-    const rowId = msg.message.listResponseMessage.singleSelectReply?.selectedRowId;
-    if (rowId) {
-      msg.text = rowId;
-      msg.body = rowId;
-      body = rowId;
-      console.log("📋 Opción de lista:", rowId);
-    }
+  const btnResp = msg.message?.buttonsResponseMessage || (msg.msg?.selectedButtonId ? msg.msg : null);
+  if (btnResp?.selectedButtonId) {
+    const btnId = btnResp.selectedButtonId;
+    msg.text = btnId;
+    msg.body = btnId;
+    body = btnId;
+    console.log("🔘 Botón presionado:", btnId);
+  }
+
+  const tplResp = msg.message?.templateButtonReplyMessage || (msg.msg?.selectedId ? msg.msg : null);
+  if (tplResp?.selectedId) {
+    const tplId = tplResp.selectedId;
+    msg.text = tplId;
+    msg.body = tplId;
+    body = tplId;
+    console.log("🔘 Botón template presionado:", tplId);
+  }
+
+  const listResp = msg.message?.listResponseMessage || (msg.msg?.singleSelectReply?.selectedRowId ? msg.msg : null);
+  if (listResp?.singleSelectReply?.selectedRowId) {
+    const rowId = listResp.singleSelectReply.selectedRowId;
+    msg.text = rowId;
+    msg.body = rowId;
+    body = rowId;
+    console.log("📋 Opción de lista:", rowId);
   }
 
   const from = msg.key.remoteJid
