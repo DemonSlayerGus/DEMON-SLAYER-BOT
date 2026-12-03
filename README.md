@@ -48,7 +48,7 @@
   </a>
   &nbsp;
   <a href="https://wa.me/51926519334?text=Hola%20GUS%2C%20vengo%20desde%20GitHub%20por%20GOJO%20BOT%202.00%20%E2%9A%A1" target="_blank">
-    <img src="https://img.shields.io/badge/%F0%9F%91%91_OWNER_GUS-%2B51_926_519_334-F43F5E?style=for-the-badge&logo=whatsapp&logoColor=white&labelColor=0D1117" alt="Contactar a GUS por WhatsApp"/>
+    <img src="https://img.shields.io/badge/%F0%9F%91%91_CREADOR-HABLAR_POR_WHATSAPP-F43F5E?style=for-the-badge&logo=whatsapp&logoColor=white&labelColor=0D1117" alt="Contactar al Creador por WhatsApp"/>
   </a>
 </div>
 
@@ -317,10 +317,10 @@ git pull
         </a>
       </td>
       <td align="center" width="33%">
-        <b>👑 Creador (GUS)</b><br/>
-        <sub>Contacto directo por WhatsApp (+51 926 519 334)</sub><br/><br/>
+        <b>👑 Creador</b><br/>
+        <sub>Contacto directo con el creador por WhatsApp</sub><br/><br/>
         <a href="https://wa.me/51926519334?text=Hola%20GUS%2C%20vengo%20desde%20GitHub%20por%20GOJO%20BOT%202.00%20%E2%9A%A1" target="_blank">
-          <img src="https://img.shields.io/badge/ESCRIBIR_A_GUS-F43F5E?style=for-the-badge&logo=whatsapp&logoColor=white"/>
+          <img src="https://img.shields.io/badge/CREADOR-F43F5E?style=for-the-badge&logo=whatsapp&logoColor=white"/>
         </a>
       </td>
     </tr>
