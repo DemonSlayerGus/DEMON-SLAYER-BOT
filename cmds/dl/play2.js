@@ -1,9 +1,11 @@
-import { searchYouTube, downloadYouTubeVideo } from '../../lib/delirius.js'
+import { searchYouTube, downloadYouTubeVideo, fetchMediaBuffer } from '../../lib/delirius.js'
+
+const MAX_VIDEO_STREAM = 60 * 1024 * 1024 // >60MB se envía como documento
 
 export default {
   command: ['play2', 'playvideo', 'video', 'mp4'],
   category: 'downloader',
-  desc: 'Busca y descarga videos MP4 de YouTube con Delirius API',
+  desc: 'Busca y descarga videos MP4 de YouTube ultra rápido',
   run: async ({ msg, sock, args, command, usedPrefix: prefix }) => {
     try {
       if (!args[0]) {
@@ -11,11 +13,15 @@ export default {
 `╭━━〔 🎬 *GOJO VIDEO* ⚡ 〕━━╮
 ┃ ✦ Escribe el nombre o link del video.
 ┃ ◈ *Ejemplo:* ${prefix + command} Gojo vs Sukuna
+┃ ◈ *En HD:* ${prefix + command} --hd Gojo vs Sukuna
 ╰━━━━━━━━━━━━━━━━━━━━━━╯`
         )
       }
 
-      const query = args.join(' ').trim()
+      const wantHd = args.includes('--hd') || args.includes('-hd')
+      const query = args.filter(a => a !== '--hd' && a !== '-hd').join(' ').trim()
+      if (!query) return msg.reply(`⚡ Escribe el nombre o link del video.`)
+
       msg.react('🎬').catch(() => {})
 
       const video = await searchYouTube(query)
@@ -24,32 +30,39 @@ export default {
         return msg.reply('⚡ No encontré resultados para tu búsqueda.')
       }
 
+      const quality = wantHd ? '720' : '360'
+
+      // Descargar directo sin esperar a subir una tarjeta separada (doble velocidad)
+      const dl = await downloadYouTubeVideo(video.url, quality)
+      const videoBuf = await fetchMediaBuffer(dl.download, {
+        timeout: 45_000,
+        maxBytes: 120 * 1024 * 1024,
+      })
+
+      const safeTitle = (dl.title || video.title).replace(/[\\/:*?"<>|]/g, '').slice(0, 65) || 'video'
       const caption =
 `╭━━〔 🎬 *GOJO VIDEO* ⚡ 〕━━╮
-┃ ✦ *Título:* ${video.title}
+┃ ✦ *Título:* ${dl.title || video.title}
 ┃ ◈ *Canal:* ${video.author}
-┃ ◈ *Duración:* ${video.duration}
-┃ ◈ *Vistas:* ${Number(video.views || 0).toLocaleString()}
-┃ ╰▸ _Descargando video MP4..._ 🎥
+${video.duration ? `┃ ◈ *Duración:* ${video.duration}\n` : ''}┃ ◈ *Calidad:* ${dl.quality || `${quality}p`}
 ╰━━━━━━━━━━━━━━━━━━━━━━╯`
 
-      const cardPromise = video.image
-        ? sock.sendMessage(msg.chat, { image: { url: video.image }, caption }, { quoted: msg }).catch(() => {})
-        : sock.sendMessage(msg.chat, { text: caption }, { quoted: msg }).catch(() => {})
-
-      const [dl] = await Promise.all([
-        downloadYouTubeVideo(video.url, '360p'),
-        cardPromise,
-      ])
-
+      const asDoc = videoBuf.length > MAX_VIDEO_STREAM
       await sock.sendMessage(
         msg.chat,
-        {
-          video: { url: dl.download },
-          mimetype: 'video/mp4',
-          fileName: `${(dl.title || video.title).replace(/[\\/:*?"<>|]/g, '').slice(0, 60)}.mp4`,
-          caption: `⚡ *${dl.title || video.title}*\n> Calidad: ${dl.quality || '360p'} • GOJO BOT 2.00`,
-        },
+        asDoc
+          ? {
+              document: videoBuf,
+              mimetype: 'video/mp4',
+              fileName: `${safeTitle}.mp4`,
+              caption,
+            }
+          : {
+              video: videoBuf,
+              mimetype: 'video/mp4',
+              fileName: `${safeTitle}.mp4`,
+              caption,
+            },
         { quoted: msg }
       )
 

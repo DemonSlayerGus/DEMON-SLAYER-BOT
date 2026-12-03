@@ -1,9 +1,9 @@
-import { searchYouTube, downloadYouTubeAudio } from '../../lib/delirius.js'
+import { searchYouTube, downloadYouTubeAudio, fetchMediaBuffer } from '../../lib/delirius.js'
 
 export default {
   command: ['play', 'mp3', 'ytmp3', 'ytaudio', 'playaudio'],
   category: 'downloader',
-  desc: 'Busca y descarga música en MP3 de YouTube con Delirius API',
+  desc: 'Busca y descarga música en MP3 de YouTube ultra rápido',
   run: async ({ msg, sock, args, command, usedPrefix: prefix }) => {
     try {
       if (!args[0]) {
@@ -28,27 +28,26 @@ export default {
 `╭━━〔 🎧 *GOJO PLAY* ⚡ 〕━━╮
 ┃ ✦ *Título:* ${video.title}
 ┃ ◈ *Canal:* ${video.author}
-┃ ◈ *Duración:* ${video.duration}
-┃ ◈ *Vistas:* ${Number(video.views || 0).toLocaleString()}
-┃ ╰▸ _Descargando audio MP3..._ 🎶
+${video.duration ? `┃ ◈ *Duración:* ${video.duration}\n` : ''}${video.views ? `┃ ◈ *Vistas:* ${Number(video.views).toLocaleString()}\n` : ''}┃ ╰▸ _Enviando audio MP3..._ 🎶
 ╰━━━━━━━━━━━━━━━━━━━━━━╯`
 
-      // Enviar tarjeta informativa mientras descarga en paralelo
-      const cardPromise = video.image
-        ? sock.sendMessage(msg.chat, { image: { url: video.image }, caption }, { quoted: msg }).catch(() => {})
-        : sock.sendMessage(msg.chat, { text: caption }, { quoted: msg }).catch(() => {})
+      // Enviar tarjeta en segundo plano SIN frenar la descarga ni el envío del MP3
+      if (video.image) {
+        sock.sendMessage(msg.chat, { image: { url: video.image }, caption }, { quoted: msg }).catch(() => {})
+      } else {
+        sock.sendMessage(msg.chat, { text: caption }, { quoted: msg }).catch(() => {})
+      }
 
-      const [dl] = await Promise.all([
-        downloadYouTubeAudio(video.url, query),
-        cardPromise,
-      ])
+      const dl = await downloadYouTubeAudio(video.url)
+      const audioBuf = await fetchMediaBuffer(dl.download, { timeout: 45_000 })
 
+      const safeTitle = (dl.title || video.title).replace(/[\\/:*?"<>|]/g, '').slice(0, 65) || 'audio'
       await sock.sendMessage(
         msg.chat,
         {
-          audio: { url: dl.download },
+          audio: audioBuf,
           mimetype: 'audio/mpeg',
-          fileName: `${(dl.title || video.title).replace(/[\\/:*?"<>|]/g, '').slice(0, 60)}.mp3`,
+          fileName: `${safeTitle}.mp3`,
         },
         { quoted: msg }
       )
