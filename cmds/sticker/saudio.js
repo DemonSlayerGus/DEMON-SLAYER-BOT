@@ -1,11 +1,16 @@
 import db from "#db"
 import fs from 'fs'
-import { exec } from 'child_process'
-import { promisify } from 'util'
 import exif from '../../lib/exif.js'
+import {
+  probeMediaInfo,
+  encodeAnimatedStickerWebp,
+  encodeWaveformStickerWebp,
+  encodeStickerOpusAudio,
+  sendNativeSoundSticker,
+} from '../../lib/soundsticker.js'
 
 const { writeExif } = exif
-const execAsync = promisify(exec)
+const MAX_SECONDS = 10
 
 function safeUnlink(filePath) {
   try {
@@ -14,9 +19,9 @@ function safeUnlink(filePath) {
 }
 
 export default {
-  command: ['saudio', 'ss', 's2', 'audiosticker'],
+  command: ['saudio', 'sa', 'ss', 's2', 'audiosticker'],
   category: 'stickers',
-  desc: 'Convierte un video en sticker animado + nota de voz, o un audio en sticker animado de ondas.',
+  desc: 'Convierte un video o audio en un sticker nativo de WhatsApp con sonido.',
   run: async ({ msg, sock, args, command, usedPrefix: prefix }) => {
     const tmpDir = './lib/system/tmp'
     if (!fs.existsSync(tmpDir)) fs.mkdirSync(tmpDir, { recursive: true })
@@ -30,18 +35,21 @@ export default {
 
       if (!/video|audio/.test(mime)) {
         return msg.reply(
-`╭─『 ⚡ *AUDIO STICKER* ⚡ 』─╮
+`╭─『 ⚡ *STICKER CON AUDIO* ⚡ 』─╮
 │
-│ 🎬 Responde a un *video* (máx 15s) para
-│    crear el *sticker animado + audio*.
-│ 🎵 O responde a un *audio / nota de voz*
-│    para convertirlo en sticker de ondas.
+│ 🎬 Envía o responde a un *video* con
+│    *${prefix + command}* para crear un
+│    *sticker nativo con sonido* 🔊
+│    (si dura más de 10s, se recorta a 10s).
 │
-│ 📌 *Uso:*
-│ ${prefix + command} [Pack | Autor]
+│ 🎵 También puedes responder a un *audio*
+│    para hacerlo sticker animado con sonido.
+│
+│ 📌 *Uso opcional con pack:*
+│ ${prefix + command} Mi Pack | Mi Nombre
 │
 │ 📌 *Alias:*
-│ saudio │ ss │ s2 │ audiosticker
+│ saudio │ sa │ ss │ s2 │ audiosticker
 ╰───────────────────────────`
         )
       }
@@ -57,96 +65,63 @@ export default {
 
       await msg.react('⏳')
 
-      // 1. VIDEO -> Sticker animado (máx 10s) + Audio extraído (nota de voz)
-      if (/video/.test(mime)) {
-        const seconds = (quoted.msg || quoted).seconds || 0
-        if (seconds > 15) {
-          await msg.react('❌')
-          return msg.reply('❗ El video no puede durar más de *15 segundos*.')
-        }
+      const rawBuffer = await quoted.download()
+      if (!Buffer.isBuffer(rawBuffer) || !rawBuffer.length) {
+        throw new Error('No se pudo descargar el archivo multimedia.')
+      }
 
-        const buffer = await quoted.download()
-        const inputFile = `${tmpDir}/saudio-in-${stamp}.mp4`
-        const webpFile = `${tmpDir}/saudio-out-${stamp}.webp`
-        const audioFile = `${tmpDir}/saudio-aud-${stamp}.mp3`
-        tempFiles.push(inputFile, webpFile, audioFile)
+      const isVideo = /video/.test(mime)
+      const inputFile = `${tmpDir}/sa-in-${stamp}.${isVideo ? 'mp4' : 'ogg'}`
+      const webpFile = `${tmpDir}/sa-webp-${stamp}.webp`
+      const opusFile = `${tmpDir}/sa-opus-${stamp}.ogg`
+      tempFiles.push(inputFile, webpFile, opusFile)
 
-        fs.writeFileSync(inputFile, buffer)
+      fs.writeFileSync(inputFile, rawBuffer)
 
-        // Crear sticker animado WebP
-        const stickerCmd = `ffmpeg -y -i "${inputFile}" -vcodec libwebp -vf "scale=512:512:flags=lanczos:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000,fps=15" -loop 0 -ss 00:00:00 -t 00:00:10 -preset default -an -vsync 0 "${webpFile}"`
-        await execAsync(stickerCmd)
+      const fallbackSec = (quoted.msg || quoted).seconds || MAX_SECONDS
+      const info = await probeMediaInfo(inputFile, fallbackSec)
+      const duration = Math.max(1, Math.min(info.duration || MAX_SECONDS, MAX_SECONDS))
 
-        const media = { mimetype: 'image/webp', data: fs.readFileSync(webpFile) }
-        const metadata = { packname: pack, author: author, categories: ['⚡'] }
-        const stickerPath = await writeExif(media, metadata)
-        tempFiles.push(stickerPath)
+      // 1. Generar WebP animado 512x512 (<= 495 KB)
+      let stickerBuffer = isVideo
+        ? await encodeAnimatedStickerWebp(inputFile, webpFile, duration)
+        : await encodeWaveformStickerWebp(inputFile, webpFile, duration)
 
-        // Extraer audio del video
-        let hasAudio = false
-        try {
-          const audioCmd = `ffmpeg -y -i "${inputFile}" -vn -t 00:00:15 -acodec libmp3lame -q:a 2 "${audioFile}"`
-          await execAsync(audioCmd)
-          if (fs.existsSync(audioFile) && fs.statSync(audioFile).size > 0) {
-            hasAudio = true
-          }
-        } catch {
-          hasAudio = false
-        }
-
-        const sentSticker = await sock.sendMessage(
-          msg.chat,
-          { sticker: { url: stickerPath } },
-          { quoted: msg }
+      // Inyectar metadatos EXIF (pack / autor) sin exceder los 500 KB
+      try {
+        const exifPath = await writeExif(
+          { mimetype: 'image/webp', data: stickerBuffer },
+          { packname: pack, author: author, categories: ['🔊'] }
         )
-
-        if (hasAudio) {
-          await sock.sendMessage(
-            msg.chat,
-            {
-              audio: fs.readFileSync(audioFile),
-              mimetype: 'audio/mpeg',
-              ptt: true
-            },
-            { quoted: sentSticker || msg }
-          )
-        } else {
-          await msg.reply('⚠️ Se creó el sticker, pero este video no tenía pista de audio.')
+        tempFiles.push(exifPath)
+        const withExif = fs.readFileSync(exifPath)
+        if (withExif.length > 0 && withExif.length <= 500 * 1024) {
+          stickerBuffer = withExif
         }
+      } catch {}
 
+      // Si el video no tiene pista de audio, enviar sticker animado normal
+      if (isVideo && !info.hasAudio) {
+        await sock.sendMessage(msg.chat, { sticker: stickerBuffer }, { quoted: msg })
         await msg.react('✅')
         return
       }
 
-      // 2. AUDIO / NOTA DE VOZ -> Sticker animado de ondas estilo Gojo
-      if (/audio/.test(mime)) {
-        const buffer = await quoted.download()
-        const inputFile = `${tmpDir}/saudio-audin-${stamp}.ogg`
-        const webpFile = `${tmpDir}/saudio-wave-${stamp}.webp`
-        tempFiles.push(inputFile, webpFile)
+      // 2. Generar audio Ogg/Opus mono 32 kbps (48 kHz)
+      const audioBuffer = await encodeStickerOpusAudio(inputFile, opusFile, duration)
 
-        fs.writeFileSync(inputFile, buffer)
+      // 3. Enviar UN SOLO sticker nativo de WhatsApp con el audio embebido
+      await sendNativeSoundSticker(sock, msg.chat, stickerBuffer, audioBuffer, {
+        quoted: msg,
+        isAnimated: true,
+        seconds: duration,
+      })
 
-        const waveCmd = `ffmpeg -y -i "${inputFile}" -t 00:00:10 -filter_complex "[0:a]showwaves=s=512x512:mode=cline:rate=15:colors=0x00D4FF|0x8B5CF6,format=rgba[v]" -map "[v]" -vcodec libwebp -loop 0 -preset default -an -vsync 0 "${webpFile}"`
-        await execAsync(waveCmd)
-
-        const media = { mimetype: 'image/webp', data: fs.readFileSync(webpFile) }
-        const metadata = { packname: pack, author: author, categories: ['🎵'] }
-        const stickerPath = await writeExif(media, metadata)
-        tempFiles.push(stickerPath)
-
-        await sock.sendMessage(
-          msg.chat,
-          { sticker: { url: stickerPath } },
-          { quoted: msg }
-        )
-
-        await msg.react('✅')
-      }
+      await msg.react('✅')
     } catch (e) {
       console.error('[SAUDIO ERROR]', e)
       await msg.react('❌')
-      return msg.reply(`❌ Error al crear el audio sticker.\n\n📄 ${e.message}\n\nAsegúrate de tener *ffmpeg* instalado.`)
+      return msg.reply(`❌ Error al crear el sticker con audio.\n\n📄 ${e.message}\n\nAsegúrate de tener *ffmpeg* instalado (con soporte *libwebp* y *libopus*).`)
     } finally {
       for (const f of tempFiles) safeUnlink(f)
     }
