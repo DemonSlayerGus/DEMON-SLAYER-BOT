@@ -7,7 +7,7 @@ export default {
   command: ['allmenu', 'help', 'menu', 'shinobi', 'demon', 'ds'],
   alias: ['allmenu', 'help', 'menu', 'shinobi', 'demon', 'ds'],
   category: 'info',
-  desc: 'Muestra el menú completo de DEMON SLAYER BOT',
+  desc: 'Muestra el menú completo de GOJO BOT 2.00',
   uso: '[categoria]',
   run: async ({ msg, sock, args, command, text, usedPrefix: prefix }) => {
     try {
@@ -18,18 +18,18 @@ export default {
 
       const botId = sock?.user?.id.split(':')[0] + '@s.whatsapp.net' || '';
       const botSettings = await db.getSettings(botId);
-      const botname = 'DEMON SLAYER BOT';
-      const imageUrl = 'https://d0mwa043ankuvadx.public.blob.vercel-storage.com/nyx/L0N3zLc.jpeg';
+      const botname = 'GOJO BOT 2.00';
+      const imageUrl = 'https://d0mwa043ankuvadx.public.blob.vercel-storage.com/nyx/bCEwzsQ.jpeg';
       const owner = 'LORD GUS';
 
       const canalId = '120363411107378790@newsletter';
-      const canalName = '✧ DEMON SLAYER BOT ✧';
+      const canalName = '✧ GOJO BOT 2.00 ✧';
 
       const botType = 'Principal';
       const allUsers = await db.getUser();
       const users = Object.keys(allUsers || {}).length || 0;
 
-      let menu = `╭❤️ *DEMON SLAYER BOT* ❤️╮
+      let menu = `╭❤️ *${botname}* ❤️╮
 *Hola ${msg.pushName}*
 *Bienvenido al Menú*
 
