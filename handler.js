@@ -41,8 +41,21 @@ export default async (sock, msg) => {
   const chatData = await db.getChat(msg.chat)
   const settings = await db.getSettings(botJid)
 
-  const isOwner = global.owner.map(num => num + '@s.whatsapp.net').includes(sender);
-  const isROwner = [botJid, ...(settings.owner ? [settings.owner] : []), ...global.owner.map(num => num + '@s.whatsapp.net')].includes(sender);
+  const ownerNumbers = new Set(
+    (global.owner || []).map(num => String(num).replace(/\D/g, '')).filter(Boolean)
+  );
+  const candidateJids = [
+    sender,
+    msg.sender,
+    msg.key?.participantAlt,
+    !msg.isGroup ? msg.key?.remoteJidAlt : null,
+    msg.fromMe ? botJid : null,
+  ].filter(Boolean);
+  const isOwner = candidateJids.some(jid => {
+    const clean = String(jid).split('@')[0].split(':')[0].replace(/\D/g, '');
+    return clean && ownerNumbers.has(clean);
+  });
+  const isROwner = isOwner || [botJid, ...(settings.owner ? [settings.owner] : [])].includes(sender);
 
   let groupMetadata = null;
   let groupName = '';
@@ -168,17 +181,14 @@ export default async (sock, msg) => {
     }
   }
 
-  const isVotOwn = [
-    sock.user.id.split(':')[0] + '@s.whatsapp.net',
-    ...global.owner.map(num => num + '@s.whatsapp.net')
-  ].includes(sender)
+  const isVotOwn = isOwner || (sock.user.id.split(':')[0] + '@s.whatsapp.net') === sender
 
   if (settings.self) {
     const owner = settings.owner
     if (
       sender !== owner &&
       !isVotOwn &&
-      !global.mods.map(num => num + '@s.whatsapp.net').includes(sender)
+      !(global.mods || []).map(num => num + '@s.whatsapp.net').includes(sender)
     ) return
   }
 
@@ -187,13 +197,13 @@ export default async (sock, msg) => {
     const owners = settings.owner
     if (
       sender !== owners &&
-      !global.owner.map(num => num + '@s.whatsapp.net').includes(sender) &&
+      !isOwner &&
       !allowedInPrivateForUsers.includes(command)
     ) return
   }
 
   if (chatData?.bannedGrupo && !['#bot on', '/bot on', '.bot on', '!bot on', '-bot on', '+bot on', 'bot on'].includes(body.toLowerCase()) &&
-     !global.owner.map(num => num + '@s.whatsapp.net').includes(msg.sender)) return
+     !isOwner) return
 
   if (chatData.adminonly && !isAdmins) return
 
@@ -224,7 +234,7 @@ El comando *${command}* no existe.
 
   const comando = msg.text.slice(usedPrefix.length)
 
-  if (cmdData.isOwner && !global.owner.map(num => num + '@s.whatsapp.net').includes(sender)) {
+  if (cmdData.isOwner && !isOwner) {
     return msg.reply(`「✦」Este comando solo lo puede usar mi *Creador*.`)
   }
 

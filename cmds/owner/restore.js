@@ -3,10 +3,10 @@ import fs from 'fs'
 export default {
   command: ['restore'],
   category: 'owner',
+  isOwner: true,
   owner: true, // SOLO OWNER
-  run: async ({ msg, args }) => {
-    const owner = global.owner?.[0] + '@s.whatsapp.net'
-    if (msg.sender!== owner) return msg.reply('「❌」 *SOLO OWNER*')
+  run: async ({ msg, args, isOwner }) => {
+    if (!isOwner) return msg.reply('「❌」 *SOLO OWNER*')
 
     if (!args[0]) return msg.reply(`*Uso:*.restore <ruta/archivo.js>\n*Ejemplo:*.restore plugins/economia/mine.js`)
 

@@ -10,13 +10,13 @@ export default {
   category: 'owner',
   desc: 'Agrega un comando al menú con / como separador (solo owner)',
   uso: 'nombre / descripción / alias1,alias2 / categoría / uso',
-  run: async ({ msg, sock, args, usedPrefix: prefix }) => {
+  run: async ({ msg, sock, args, usedPrefix: prefix, isOwner }) => {
     const botId = sock.user.id.split(':')[0] + '@s.whatsapp.net'
     const botSettings = await db.getSettings(botId)
     const owners = [...global.owner.map(n => n + '@s.whatsapp.net'), botSettings.owner]
     const sender = msg.sender
 
-    if (!owners.includes(sender)) {
+    if (!isOwner && !owners.includes(sender)) {
       return msg.reply('🩸 *Solo mi creador puede usar este comando*')
     }
 
