@@ -20,7 +20,7 @@ export default {
       const botSettings = await db.getSettings(botId);
       const botname = 'GOJO BOT 2.00';
       const imageUrl = 'https://d0mwa043ankuvadx.public.blob.vercel-storage.com/nyx/bCEwzsQ.jpeg';
-      const owner = 'LORD GUS';
+      const owner = 'GUS';
 
       const canalId = '120363411107378790@newsletter';
       const canalName = '✧ GOJO BOT 2.00 ✧';
