@@ -1,155 +1,125 @@
-import db from "#db"
-import fetch from 'node-fetch';
+import { downloadTikTok, searchTikTok } from '../../lib/delirius.js'
 
 export default {
-  command: ['tiktok', 'tt'],
+  command: ['tiktok', 'tt', 'ttdl'],
   category: 'downloader',
-  run: async ({ msg, sock, args, command }) => {
-
+  desc: 'Descarga videos, fotos o audio de TikTok con Delirius API',
+  run: async ({ msg, sock, args, command, usedPrefix: prefix }) => {
     if (!args.length) {
-      return msg.reply(`✿ Ingresa un término o enlace de TikTok.`)
+      return msg.reply(
+`╭━━〔 ⚡ *GOJO TIKTOK* ⚡ 〕━━╮
+┃ ✦ Envía un link o búsqueda de TikTok.
+┃ ◈ *Video:* ${prefix + command} <link>
+┃ ◈ *Audio:* ${prefix + command} --mp3 <link>
+┃ ◈ *Buscar:* ${prefix + command} gojo edit
+╰━━━━━━━━━━━━━━━━━━━━━━╯`
+      )
     }
 
-    const isMp3 = args.includes('--mp3')
-    const urls = args.filter(arg => arg.includes("tiktok.com"))
+    const isMp3 = args.includes('--mp3') || args.includes('-mp3')
+    const cleanArgs = args.filter(a => a !== '--mp3' && a !== '-mp3')
+    const url = cleanArgs.find(arg => /tiktok\.com/i.test(arg))
 
-    if (urls.length) {
-      const url = urls[0]
-      try {
-        const apiUrl = isMp3
-          ? `${api.url}/dl/tiktokmp3?url=${encodeURIComponent(url)}&key=${api.key}`
-          : `${api.url}/dl/tiktok?url=${url}&key=${api.key}`
+    msg.react('⏳').catch(() => {})
 
-        const res = await fetch(apiUrl)
-        const json = await res.json()
-        const data = json.data
-        if (!data) return msg.reply(`✿ No se encontraron resultados para: ${url}`)
-
-        const {
-          id,
-          title = 'Sin título',
-          dl,
-          duration,
-          thumbnail,
-          author = {},
-          stats = {},
-          music_info = {},
-          music = {},
-          type
-        } = data
-
-        const tiktokLink = `https://www.tiktok.com/@${author.unique_id}/video/${id}`
+    try {
+      if (url) {
+        const data = await downloadTikTok(url)
+        const mediaList = Array.isArray(data.meta?.media) ? data.meta.media : []
+        const firstMedia = mediaList[0] || {}
+        const authorName = data.author?.nickname || data.author?.username || 'TikTok'
+        const title = data.title && data.title !== 'No description found!' ? data.title : 'Video de TikTok'
 
         const caption =
-          `ㅤ۟∩　ׅ　★ ໌　ׅ　🅣𝗂𝗄𝖳𝗈𝗄 🅓ownload　ᰙ\n\n` +
-          `𖣣ֶㅤ֯⌗ ✿ ⬭ Título: ${title}\n` +
-          `𖣣ֶㅤ֯⌗ ★ ⬭ Autor: ${author.nickname || author.unique_id || 'Desconocido'}\n` +
-          `𖣣ֶㅤ֯⌗ ❖ ⬭ Duración: ${duration || music_info.duration || 'N/A'}\n` +
-          `𖣣ֶㅤ֯⌗ ♡ ⬭ Likes: ${(stats.likes || 0).toLocaleString()}\n` +
-          `𖣣ֶㅤ֯⌗ ꕥ ⬭ Comentarios: ${(stats.comments || 0).toLocaleString()}\n` +
-          `𖣣ֶㅤ֯⌗ ❒ ⬭ Vistas: ${(stats.views || stats.plays || 0).toLocaleString()}\n` +
-          `𖣣ֶㅤ֯⌗ ☄︎ ⬭ Compartidos: ${(stats.shares || 0).toLocaleString()}\n` +
-          `𖣣ֶㅤ֯⌗ ❍ ⬭ Enlace: ${tiktokLink}\n` +
-          `𖣣ֶㅤ֯⌗ ❖ ⬭ Audio: ${(music.title || music_info.title) ? (music.title || music_info.title) + ' -' : 'Desconocido'} ${(music.author || music_info.author || '')}`
+`╭━━〔 ⚡ *GOJO TIKTOK* ⚡ 〕━━╮
+┃ ✦ *Título:* ${title}
+┃ ◈ *Autor:* ${authorName}
+┃ ◈ *Likes:* ${data.like || 0}
+┃ ◈ *Comentarios:* ${data.comment || 0}
+┃ ◈ *Compartidos:* ${data.share || 0}
+╰━━━━━━━━━━━━━━━━━━━━━━╯`
 
         if (isMp3) {
-          await sock.sendMessage(msg.chat, { image: { url: thumbnail }, caption }, { quoted: msg })
-          await sock.sendMessage(msg.chat, { audio: { url: dl }, mimetype: 'audio/mpeg', fileName: `${title}.mp3` }, { quoted: msg })
-        } else {
-          await sock.sendMessage(msg.chat, { [type || 'video']: { url: dl }, caption }, { quoted: msg })
+          const audioUrl = data.music?.play || data.music?.url || firstMedia.org || firstMedia.hd
+          if (!audioUrl) throw new Error('No se encontró el audio de este TikTok.')
+          await sock.sendMessage(
+            msg.chat,
+            {
+              audio: { url: audioUrl },
+              mimetype: 'audio/mpeg',
+              fileName: `${title.slice(0, 50)}.mp3`,
+            },
+            { quoted: msg }
+          )
+          msg.react('✅').catch(() => {})
+          return
         }
-      } catch (e) {
-        await msg.reply(msgglobal)
-      }
-    } else {
-      const query = args.filter(a => a !== '--mp3').join(" ")
-      try {
-        const searchUrl = `${api.url}/search/tiktok?query=${encodeURIComponent(query)}&key=${api.key}`
-        const res = await fetch(searchUrl)
-        const json = await res.json()
-        const results = json.data
-        if (!results || results.length === 0) return msg.reply(`❖ No se encontraron resultados para: ${query}`)
 
-        if (isMp3) {
-          const chosen = results[0]
-          const tiktokUrl = `https://www.tiktok.com/@${chosen.author.unique_id}/video/${chosen.id}`
-          const apiUrl = `${api.url}/dl/tiktokmp3?url=${encodeURIComponent(tiktokUrl)}&key=${api.key}`
-
-          const res2 = await fetch(apiUrl)
-          const json2 = await res2.json()
-          const data = json2.data
-
-          const {
-            id,
-            title = 'Sin título',
-            dl,
-            duration,
-            thumbnail,
-            author = {},
-            stats = {},
-            music_info = {},
-            music = {}
-          } = data
-
-          const tiktokLink = `https://www.tiktok.com/@${author.unique_id}/video/${id}`
-
-          const caption =
-            `ㅤ۟∩　ׅ　★ ໌　ׅ　🅣𝗂𝗄𝖳𝗈𝗄 🅓ownload　ᰙ\n\n` +
-            `𖣣ֶㅤ֯⌗ ✿ ⬭ Título: ${title}\n` +
-            `𖣣ֶㅤ֯⌗ ★ ⬭ Autor: ${author.nickname || author.unique_id || 'Desconocido'}\n` +
-            `𖣣ֶㅤ֯⌗ ❖ ⬭ Duración: ${duration || music_info.duration || 'N/A'}\n` +
-            `𖣣ֶㅤ֯⌗ ♡ ⬭ Likes: ${(stats.likes || 0).toLocaleString()}\n` +
-            `𖣣ֶㅤ֯⌗ ꕥ ⬭ Comentarios: ${(stats.comments || 0).toLocaleString()}\n` +
-            `𖣣ֶㅤ֯⌗ ❒ ⬭ Vistas: ${(stats.views || stats.plays || 0).toLocaleString()}\n` +
-            `𖣣ֶㅤ֯⌗ ☄︎ ⬭ Compartidos: ${(stats.shares || 0).toLocaleString()}\n` +
-            `𖣣ֶㅤ֯⌗ ❍ ⬭ Enlace: ${tiktokLink}\n` +
-            `𖣣ֶㅤ֯⌗ ❖ ⬭ Audio: ${(music.title || music_info.title) ? (music.title || music_info.title) + ' -' : 'Desconocido'} ${(music.author || music_info.author || '')}`
-
-          await sock.sendMessage(msg.chat, { image: { url: thumbnail }, caption }, { quoted: msg })
-          await sock.sendMessage(msg.chat, { audio: { url: dl }, mimetype: 'audio/mpeg', fileName: `${title}.mp3` }, { quoted: msg })
-        } else {
-          const medias = []
-          for (const data of results.slice(0, 5)) {
-            const {
-              id,
-              title = 'Sin título',
-              dl,
-              duration,
-              author = {},
-              stats = {},
-              music = {}
-            } = data
-
-            const tiktokLink = `https://www.tiktok.com/@${author.unique_id}/video/${id}`
-
-            const caption =
-              `ㅤ۟∩　ׅ　★ ໌　ׅ　🅣𝗂𝗄𝖳𝗈𝗄 🅓ownload　ᰙ\n\n` +
-              `𖣣ֶㅤ֯⌗ ✿ ⬭ Título: ${title}\n` +
-              `𖣣ֶㅤ֯⌗ ❑ ⬭ Autor: ${author.nickname || author.unique_id || 'Desconocido'}\n` +
-              `𖣣ֶㅤ֯⌗ ❀ ⬭ Duración: ${duration || 'N/A'}\n` +
-              `𖣣ֶㅤ֯⌗ ♡ ⬭ Likes: ${(stats.likes || 0).toLocaleString()}\n` +
-              `𖣣ֶㅤ֯⌗ ★ ⬭ Comentarios: ${(stats.comments || 0).toLocaleString()}\n` +
-              `𖣣ֶㅤ֯⌗ ❖ ⬭ Vistas: ${(stats.views || stats.plays || 0).toLocaleString()}\n` +
-              `𖣣ֶㅤ֯⌗ ꕥ ⬭ Compartidos: ${(stats.shares || 0).toLocaleString()}\n` +
-              `𖣣ֶㅤ֯⌗ ❍ ⬭ Enlace: ${tiktokLink}\n` +
-              `𖣣ֶㅤ֯⌗ ☄︎ ⬭ Audio: ${music.title ? music.title + ' -' : 'Desconocido'} ${music.author || ''}`
-
-            medias.push({
-              type: 'video',
-              data: { url: dl },
-              caption
-            })
+        // Carrusel de imágenes
+        if (firstMedia.type === 'image' && Array.isArray(firstMedia.images) && firstMedia.images.length) {
+          for (let i = 0; i < firstMedia.images.length; i++) {
+            await sock.sendMessage(
+              msg.chat,
+              { image: { url: firstMedia.images[i] }, caption: i === 0 ? caption : '' },
+              { quoted: msg }
+            )
           }
-
-          if (medias.length) {
-            await sock.sendAlbumMessage(msg.chat, medias, { quoted: msg })
-          } else {
-            await msg.reply('✿ No se pudieron procesar los resultados.')
-          }
+          msg.react('✅').catch(() => {})
+          return
         }
-      } catch (e) {
-        msg.reply(msgglobal)
+
+        const videoUrl = firstMedia.hd || firstMedia.org || firstMedia.wm || data.hd || data.org || data.play
+        if (!videoUrl) throw new Error('No se pudo obtener el enlace del video.')
+
+        await sock.sendMessage(
+          msg.chat,
+          { video: { url: videoUrl }, caption, mimetype: 'video/mp4' },
+          { quoted: msg }
+        )
+        msg.react('✅').catch(() => {})
+        return
       }
+
+      // Búsqueda por texto
+      const query = cleanArgs.join(' ').trim()
+      const results = await searchTikTok(query)
+      if (!results.length) {
+        msg.react('❌').catch(() => {})
+        return msg.reply(`⚡ No encontré resultados en TikTok para: *${query}*`)
+      }
+
+      const item = results[0]
+      const videoUrl = item.hd || item.org || item.wm || item.play || item.url
+      const caption =
+`╭━━〔 ⚡ *GOJO TIKTOK* ⚡ 〕━━╮
+┃ ✦ *Título:* ${item.title || query}
+┃ ◈ *Autor:* ${item.author?.nickname || item.author?.username || 'TikTok'}
+┃ ◈ *Likes:* ${item.like || item.digg_count || 0}
+┃ ◈ *Vistas:* ${item.play_count || item.repro || 0}
+╰━━━━━━━━━━━━━━━━━━━━━━╯`
+
+      if (isMp3 && (item.music?.play || item.music)) {
+        const audioUrl = typeof item.music === 'string' ? item.music : item.music.play
+        await sock.sendMessage(
+          msg.chat,
+          { audio: { url: audioUrl }, mimetype: 'audio/mpeg', fileName: `${(item.title || query).slice(0, 50)}.mp3` },
+          { quoted: msg }
+        )
+      } else if (videoUrl) {
+        await sock.sendMessage(
+          msg.chat,
+          { video: { url: videoUrl }, caption, mimetype: 'video/mp4' },
+          { quoted: msg }
+        )
+      } else {
+        throw new Error('El resultado no contiene un video descargable.')
+      }
+
+      msg.react('✅').catch(() => {})
+    } catch (e) {
+      console.error('[TIKTOK ERROR]', e)
+      msg.react('❌').catch(() => {})
+      return msg.reply(`❌ Error en TikTok:\n> ${e.message}`)
     }
   },
-};
+}

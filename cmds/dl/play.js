@@ -1,74 +1,63 @@
-import fetch from "node-fetch"
-
-const API_URL = "https://api-yosoyyo-api-ofc.onrender.com/api/youtube"
-const API_KEY = "yosoyyo_sk_dk72d73o"
+import { searchYouTube, downloadYouTubeAudio } from '../../lib/delirius.js'
 
 export default {
-  command: ["play", "mp3", "ytmp3", "ytaudio", "playaudio"],
-  category: "downloader",
-  run: async ({ msg, sock, args }) => {
+  command: ['play', 'mp3', 'ytmp3', 'ytaudio', 'playaudio'],
+  category: 'downloader',
+  desc: 'Busca y descarga música en MP3 de YouTube con Delirius API',
+  run: async ({ msg, sock, args, command, usedPrefix: prefix }) => {
     try {
       if (!args[0]) {
-        return msg.reply("《✧》Uso: .play nombre o canción")
+        return msg.reply(
+`╭━━〔 🎧 *GOJO PLAY* ⚡ 〕━━╮
+┃ ✦ Escribe el nombre o link de la canción.
+┃ ◈ *Ejemplo:* ${prefix + command} Believer
+╰━━━━━━━━━━━━━━━━━━━━━━╯`
+        )
       }
 
-      const text = args.join(" ")
-      await msg.react("🎧")
+      const query = args.join(' ').trim()
+      msg.react('🎧').catch(() => {})
 
-      const searchUrl = `${API_URL}?q=${encodeURIComponent(text)}&apiKey=${API_KEY}`
-      const res = await fetch(searchUrl, { timeout: 20000 })
-      const data = await res.json()
-
-      // ✅ Aceptar también si no viene status=200 pero sí hay resultados
-      if (!data.result || !Array.isArray(data.result) || !data.result.length) {
-        return msg.reply("《✧》 No encontré resultados 😔")
+      const video = await searchYouTube(query)
+      if (!video) {
+        msg.react('❌').catch(() => {})
+        return msg.reply('⚡ No encontré resultados para tu búsqueda.')
       }
 
-      const video = data.result[0]
+      const caption =
+`╭━━〔 🎧 *GOJO PLAY* ⚡ 〕━━╮
+┃ ✦ *Título:* ${video.title}
+┃ ◈ *Canal:* ${video.author}
+┃ ◈ *Duración:* ${video.duration}
+┃ ◈ *Vistas:* ${Number(video.views || 0).toLocaleString()}
+┃ ╰▸ _Descargando audio MP3..._ 🎶
+╰━━━━━━━━━━━━━━━━━━━━━━╯`
 
-      // 🔍 Probar TODAS las rutas donde puede estar el enlace MP3
-      let mp3Url = ""
-      
-      if (video.download?.mp3 && video.download.mp3.trim()) {
-        mp3Url = video.download.mp3
-      } else if (video.downloads?.mp3?.url && video.downloads.mp3.url.trim()) {
-        mp3Url = video.downloads.mp3.url
-      } else if (video.downloads?.mixed?.mp3 && video.downloads.mixed.mp3.trim()) {
-        mp3Url = video.downloads.mixed.mp3
-      }
+      // Enviar tarjeta informativa mientras descarga en paralelo
+      const cardPromise = video.image
+        ? sock.sendMessage(msg.chat, { image: { url: video.image }, caption }, { quoted: msg }).catch(() => {})
+        : sock.sendMessage(msg.chat, { text: caption }, { quoted: msg }).catch(() => {})
 
-      if (!mp3Url) {
-        return msg.reply("《✧》 El enlace de descarga no está disponible 😔\nPrueba con otra canción")
-      }
+      const [dl] = await Promise.all([
+        downloadYouTubeAudio(video.url, query),
+        cardPromise,
+      ])
 
-      // 📤 Enviar información
-      await sock.sendMessage(msg.chat, {
-        text: `🎧 *GOJO PLAY* ⚡
+      await sock.sendMessage(
+        msg.chat,
+        {
+          audio: { url: dl.download },
+          mimetype: 'audio/mpeg',
+          fileName: `${(dl.title || video.title).replace(/[\\/:*?"<>|]/g, '').slice(0, 60)}.mp3`,
+        },
+        { quoted: msg }
+      )
 
-📌 *Título:* ${video.title}
-📺 *Canal:* ${video.channelName || "Desconocido"}
-⏱️ *Duración:* ${video.duration || "Desconocida"}
-
-> Descargando audio... 🎶`
-      }, { quoted: msg })
-
-      // ⬇️ Descargar y enviar como buffer
-      const audioRes = await fetch(mp3Url, { timeout: 60000 })
-      if (!audioRes.ok) throw new Error(`Error al descargar: ${audioRes.status}`)
-      
-      const audioBuffer = Buffer.from(await audioRes.arrayBuffer())
-      
-      await sock.sendMessage(msg.chat, {
-        audio: audioBuffer,
-        mimetype: "audio/mpeg",
-        fileName: `${video.title}.mp3`
-      }, { quoted: msg })
-
-      await msg.react("✅")
-
+      msg.react('✅').catch(() => {})
     } catch (err) {
-      console.error("❌ Error:", err)
-      return msg.reply("《✧》 Ocurrió un error 😔\n> " + err.message)
+      console.error('[PLAY ERROR]', err)
+      msg.react('❌').catch(() => {})
+      return msg.reply(`❌ No se pudo descargar el audio:\n> ${err.message}`)
     }
-  }
+  },
 }

@@ -1,59 +1,63 @@
-import yts from 'yt-search'
-import fetch from 'node-fetch'
-import { getBuffer } from '#serialize'
+import { searchYouTube, downloadYouTubeVideo } from '../../lib/delirius.js'
 
 export default {
-  command: ['play2', 'mp4', 'ytmp4'],
+  command: ['play2', 'playvideo', 'video', 'mp4'],
   category: 'downloader',
-  run: async ({ msg, sock, args }) => {
+  desc: 'Busca y descarga videos MP4 de YouTube con Delirius API',
+  run: async ({ msg, sock, args, command, usedPrefix: prefix }) => {
     try {
-      if (!args[0]) return msg.reply('《✧》 Manda el nombre o link del video')
+      if (!args[0]) {
+        return msg.reply(
+`╭━━〔 🎬 *GOJO VIDEO* ⚡ 〕━━╮
+┃ ✦ Escribe el nombre o link del video.
+┃ ◈ *Ejemplo:* ${prefix + command} Gojo vs Sukuna
+╰━━━━━━━━━━━━━━━━━━━━━━╯`
+        )
+      }
 
-      await msg.react("🕐")
-      const text = args.join(' ')
-      const videoMatch = text.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/|v\/))([a-zA-Z0-9_-]{11})/)
-      const query = videoMatch? 'https://youtu.be/' + videoMatch[1] : text
+      const query = args.join(' ').trim()
+      msg.react('🎬').catch(() => {})
 
-      const search = await yts(query)
-      const videoInfo = videoMatch? search.videos.find(v => v.videoId === videoMatch[1]) || search.all[0] : search.all[0]
-      if (!videoInfo) return msg.reply('《✧》 No encontré ese video.')
+      const video = await searchYouTube(query)
+      if (!video) {
+        msg.react('❌').catch(() => {})
+        return msg.reply('⚡ No encontré resultados para tu búsqueda.')
+      }
 
-      const { url, title, views, author, image, timestamp } = videoInfo
-      const thumb = await getBuffer(image)
+      const caption =
+`╭━━〔 🎬 *GOJO VIDEO* ⚡ 〕━━╮
+┃ ✦ *Título:* ${video.title}
+┃ ◈ *Canal:* ${video.author}
+┃ ◈ *Duración:* ${video.duration}
+┃ ◈ *Vistas:* ${Number(video.views || 0).toLocaleString()}
+┃ ╰▸ _Descargando video MP4..._ 🎥
+╰━━━━━━━━━━━━━━━━━━━━━━╯`
 
-      const caption = `╭─「 *DESCARGA VIDEO* 」
-│ *Título:* ${title}
-│ *Canal:* ${author?.name || 'Desconocido'}
-│ *Duración:* ${timestamp}
-│ *Vistas:* ${views.toLocaleString()}
-│ *Calidad:* 480p
-╰─「 *Descargando...* 」`
+      const cardPromise = video.image
+        ? sock.sendMessage(msg.chat, { image: { url: video.image }, caption }, { quoted: msg }).catch(() => {})
+        : sock.sendMessage(msg.chat, { text: caption }, { quoted: msg }).catch(() => {})
 
-      await sock.sendMessage(msg.chat, { image: thumb, caption }, { quoted: msg })
+      const [dl] = await Promise.all([
+        downloadYouTubeVideo(video.url, '360p'),
+        cardPromise,
+      ])
 
-      const apiKey = "yosoyyo_sk_dk72d73o"
-      const endpoint = `https://api-yosoyyo-api-ofc.onrender.com/api/youtube/v2?url=${encodeURIComponent(url)}&format=mp4&apiKey=${apiKey}`
-      const res = await fetch(endpoint).then(r => r.json())
+      await sock.sendMessage(
+        msg.chat,
+        {
+          video: { url: dl.download },
+          mimetype: 'video/mp4',
+          fileName: `${(dl.title || video.title).replace(/[\\/:*?"<>|]/g, '').slice(0, 60)}.mp4`,
+          caption: `⚡ *${dl.title || video.title}*\n> Calidad: ${dl.quality || '360p'} • GOJO BOT 2.00`,
+        },
+        { quoted: msg }
+      )
 
-      if (!res?.status ||!res.result?.results?.length) return msg.reply('《✧》 Error al obtener el video')
-
-      // Solo agarrar 480p
-      const video480 = res.result.results.find(v => v.type === "video" && v.quality === "480p") || res.result.results.find(v => v.type === "video")
-
-      if (!video480) return msg.reply('《✧》 No hay video disponible')
-
-      await sock.sendMessage(msg.chat, {
-        video: { url: video480.download },
-        mimetype: 'video/mp4',
-        fileName: `${title} [480p].mp4`,
-        caption: `*${title}*\n> 480p | Descarga rápida`
-      }, { quoted: msg })
-
-      await msg.react("✅")
-    } catch (e) {
-      console.log(e)
-      await msg.react("❌")
-      msg.reply('《✧》 Error al procesar')
+      msg.react('✅').catch(() => {})
+    } catch (err) {
+      console.error('[PLAY2 ERROR]', err)
+      msg.react('❌').catch(() => {})
+      return msg.reply(`❌ No se pudo descargar el video:\n> ${err.message}`)
     }
-  }
+  },
 }
