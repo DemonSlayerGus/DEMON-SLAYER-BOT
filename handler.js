@@ -242,8 +242,8 @@ El comando *${command}* no existe.
   if (cmdData.botAdmin && !isBotAdmins) return sock.reply(msg.chat, mess.botAdmin, msg)
 
   try {
-    await sock.sendPresenceUpdate('composing', msg.chat)
-    await sock.readMessages([msg.key])
+    sock.sendPresenceUpdate('composing', msg.chat).catch(() => {})
+    sock.readMessages([msg.key]).catch(() => {})
     const user2 = await db.getUser(msg.sender)
 
     user2.usedcommands = (user2.usedcommands || 0) + 1

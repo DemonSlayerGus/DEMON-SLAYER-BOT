@@ -1,8 +1,8 @@
 import db from "#db"
-import fs from 'fs'
 import fsp from 'fs/promises'
 import {
-  probeMediaInfo,
+  getFastTmpDir,
+  probeDuration,
   injectWebpExifInMemory,
   encodeAnimatedStickerWebp,
   encodeWaveformStickerWebp,
@@ -11,15 +11,13 @@ import {
 } from '../../lib/soundsticker.js'
 
 const MAX_SECONDS = 10
-const TMP_DIR = './lib/system/tmp'
 
 export default {
   command: ['saudio', 'sa', 'ss', 's2', 'audiosticker'],
   category: 'stickers',
   desc: 'Convierte un video o audio en un sticker nativo de WhatsApp con sonido.',
   run: async ({ msg, sock, args, command, usedPrefix: prefix }) => {
-    if (!fs.existsSync(TMP_DIR)) fs.mkdirSync(TMP_DIR, { recursive: true })
-
+    const tmpDir = getFastTmpDir()
     const stamp = `${Date.now()}_${Math.floor(Math.random() * 10000)}`
     const tempFiles = []
 
@@ -29,26 +27,23 @@ export default {
 
       if (!/video|audio/.test(mime)) {
         return msg.reply(
-`╭─『 ⚡ *STICKER CON AUDIO* ⚡ 』─╮
-│
-│ 🎬 Envía o responde a un *video* con
-│    *${prefix + command}* para crear un
-│    *sticker nativo con sonido* 🔊
-│    (si dura más de 10s, se recorta a 10s).
-│
-│ 🎵 También puedes responder a un *audio*
-│    para hacerlo sticker animado con sonido.
-│
-│ 📌 *Uso opcional con pack:*
-│ ${prefix + command} Mi Pack | Mi Nombre
-│
-│ 📌 *Alias:*
-│ saudio │ sa │ ss │ s2 │ audiosticker
-╰───────────────────────────`
+`╭━━━〔 ⚡ *STICKER CON AUDIO* ⚡ 〕━━━╮
+┃
+┃ ✦ Envía o responde a un *video* con
+┃   *${prefix + command}* para crear un
+┃   *sticker nativo con sonido* 🔊
+┃   _(si dura más de 10s, se recorta a 10s)_
+┃
+┃ ✦ También puedes responder a un *audio*
+┃   para hacerlo sticker animado con sonido.
+┃
+┃ ◈ *Uso opcional:* ${prefix + command} Pack | Autor
+┃ ◈ *Alias:* saudio │ sa │ ss │ s2 │ audiosticker
+╰━━━━━━━━━━━━━━━━━━━━━━━━━━━╯`
         )
       }
 
-      // Reacción no bloqueante mientras descarga y consulta DB en paralelo
+      // Reacción no bloqueante mientras descarga + consulta DB en paralelo
       msg.react('⏳').catch(() => {})
 
       const [rawBuffer, user] = await Promise.all([
@@ -69,27 +64,19 @@ export default {
       const author = marca[1] || texto2
 
       const isVideo = /video/.test(mime)
-      const inputFile = `${TMP_DIR}/sa-in-${stamp}.${isVideo ? 'mp4' : 'ogg'}`
-      const webpFile = `${TMP_DIR}/sa-webp-${stamp}.webp`
-      const opusFile = `${TMP_DIR}/sa-opus-${stamp}.ogg`
+      const inputFile = `${tmpDir}/sa-in-${stamp}.${isVideo ? 'mp4' : 'ogg'}`
+      const webpFile = `${tmpDir}/sa-webp-${stamp}.webp`
+      const opusFile = `${tmpDir}/sa-opus-${stamp}.ogg`
       tempFiles.push(inputFile, webpFile, opusFile)
 
       await fsp.writeFile(inputFile, rawBuffer)
 
-      const fallbackSec = (quoted.msg || quoted).seconds || MAX_SECONDS
-      const info = await probeMediaInfo(inputFile, fallbackSec)
-      const duration = Math.max(1, Math.min(info.duration || MAX_SECONDS, MAX_SECONDS))
+      // Si WhatsApp ya nos dio los segundos, saltamos ffprobe por completo para ahorrar tiempo
+      const metaSeconds = Number((quoted.msg || quoted).seconds || 0)
+      const rawDuration = metaSeconds > 0 ? metaSeconds : await probeDuration(inputFile, MAX_SECONDS)
+      const duration = Math.max(1, Math.min(rawDuration, MAX_SECONDS))
 
-      // Video sin pista de audio -> sticker animado normal
-      if (isVideo && !info.hasAudio) {
-        let stickerBuffer = await encodeAnimatedStickerWebp(inputFile, webpFile, duration)
-        stickerBuffer = await injectWebpExifInMemory(stickerBuffer, { packname: pack, author, categories: ['⚡'] })
-        await sock.sendMessage(msg.chat, { sticker: stickerBuffer }, { quoted: msg })
-        msg.react('✅').catch(() => {})
-        return
-      }
-
-      // 1 & 2. Codificar WebP animado Y audio Ogg/Opus EN PARALELO
+      // Codificar WebP animado Y audio Ogg/Opus EN PARALELO desde el segundo 0
       const [rawStickerBuffer, audioBuffer] = await Promise.all([
         isVideo
           ? encodeAnimatedStickerWebp(inputFile, webpFile, duration)
@@ -97,14 +84,21 @@ export default {
         encodeStickerOpusAudio(inputFile, opusFile, duration),
       ])
 
-      // Inyectar EXIF en RAM (sin disco extra)
+      // Inyectar EXIF en RAM (sin disco)
       const stickerBuffer = await injectWebpExifInMemory(rawStickerBuffer, {
         packname: pack,
         author,
         categories: ['🔊'],
       })
 
-      // 3. Subir en paralelo y enviar UN SOLO sticker nativo con audio
+      // Si el video no tenía pista de audio, enviar sticker animado normal
+      if (!audioBuffer) {
+        await sock.sendMessage(msg.chat, { sticker: stickerBuffer }, { quoted: msg })
+        msg.react('✅').catch(() => {})
+        return
+      }
+
+      // Subir en paralelo y enviar UN SOLO sticker nativo con audio
       await sendNativeSoundSticker(sock, msg.chat, stickerBuffer, audioBuffer, {
         quoted: msg,
         isAnimated: true,
@@ -117,7 +111,6 @@ export default {
       msg.react('❌').catch(() => {})
       return msg.reply(`❌ Error al crear el sticker con audio.\n\n📄 ${e.message}\n\nAsegúrate de tener *ffmpeg* instalado (con soporte *libwebp* y *libopus*).`)
     } finally {
-      // Limpieza asíncrona sin bloquear la respuesta
       for (const f of tempFiles) {
         fsp.unlink(f).catch(() => {})
       }

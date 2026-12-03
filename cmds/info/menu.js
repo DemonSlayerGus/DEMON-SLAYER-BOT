@@ -1,5 +1,4 @@
 import db from "#db"
-import { getDevice } from '@whiskeysockets/baileys';
 import moment from 'moment-timezone';
 import { commands } from '../../lib/system/comandos.js';
 
@@ -9,15 +8,13 @@ export default {
   category: 'info',
   desc: 'Muestra el menú completo de GOJO BOT 2.00',
   uso: '[categoria]',
-  run: async ({ msg, sock, args, command, text, usedPrefix: prefix }) => {
+  run: async ({ msg, sock, args, usedPrefix: prefix }) => {
     try {
       const now = new Date();
       const colombianTime = new Date(now.toLocaleString('en-US', { timeZone: 'America/Bogota' }));
-      const fecha = colombianTime.toLocaleDateString('en-GB', {day: '2-digit',month: 'short',year: 'numeric'}).replace(/,/g, '');
+      const fecha = colombianTime.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/,/g, '');
       const hora = moment.tz('America/Bogota').format('hh:mm A');
 
-      const botId = sock?.user?.id.split(':')[0] + '@s.whatsapp.net' || '';
-      const botSettings = await db.getSettings(botId);
       const botname = 'GOJO BOT 2.00';
       const imageUrl = 'https://d0mwa043ankuvadx.public.blob.vercel-storage.com/nyx/bCEwzsQ.jpeg';
       const owner = 'GUS';
@@ -29,87 +26,91 @@ export default {
       const allUsers = await db.getUser();
       const users = Object.keys(allUsers || {}).length || 0;
 
-      let menu = `╭❤️ *${botname}* ❤️╮
-*Hola ${msg.pushName}*
-*Bienvenido al Menú*
-
-╭─📜 *INFORMACIÓN* ─╮
-│ 👑 *Owner:* ${owner}
-│ 🤖 *Tipo:* ${botType}
-│ 📅 *Fecha:* ${fecha}
-│ 🕐 *Hora:* ${hora}
-│ 👥 *Usuarios:* ${users.toLocaleString()}
-╰──────────────────╯
-✧ *MENÚ DE COMANDOS* ✧
-`;
-
       const categoryArg = args[0]?.toLowerCase();
       const categories = {};
       for (const cmd of commands) {
-        const category = cmd.category || 'otros';
-        if (!categories[category]) categories[category] = []
-        categories[category].push(cmd)
+        const category = (cmd.category || 'otros').toLowerCase();
+        if (!categories[category]) categories[category] = [];
+        categories[category].push(cmd);
       }
 
       if (categoryArg && !categories[categoryArg]) {
-        return await msg.reply(`🩸 La categoría *${categoryArg}* no existe.\nUsa: *${prefix}menu*`)
+        const disponibles = Object.keys(categories).map(c => `*${c}*`).join(' • ');
+        return await msg.reply(
+          `╭━━〔 ⚡ *CATEGORÍA NO ENCONTRADA* 〕━━╮\n` +
+          `┃ ✦ La categoría *${categoryArg}* no existe.\n` +
+          `┃ ◈ Disponibles: ${disponibles}\n` +
+          `┃ ╰▸ Usa: *${prefix}menu*\n` +
+          `╰━━━━━━━━━━━━━━━━━━━━━━╯`
+        );
       }
 
-      // 🗡️ Categorías — todo lo de economía aquí, sin rpg
-      const catEmojis = {
-        info: '📜',
-        downloader: '📥',
-        fun: '🎭',
-        group: '👥',
-        owner: '👑',
-        ai: '🤖',
-        sticker: '🏷️',
-        search: '🔍',
-        economia: '💰',
-        gacha: '🎴',
-        nsfw: '🔞',
-        profile: '👤',
-        sockets: '⚙️',
-        utils: '🛠️',
-        anime: '🎨',
-        otros: '⚔️'
-      }
+      let menu =
+`╔══════════════════════╗
+     ⚡ *${botname}* ⚡
+╚══════════════════════╝
+╭┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄╮
+┆ ✧ ¡Hola, *${msg.pushName || 'Usuario'}*!
+┆ ✧ Bienvenido al *Infinito* ∞
+╰┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄╯
 
-      const catNamesDS = {
-        info: '📜 INFORMACIÓN',
-        downloader: '📥 DESCARGAS',
-        fun: '🎭 DIVERSIÓN',
-        group: '👥 GRUPOS',
-        owner: '👑 OWNER',
-        ai: '🤖 INTELIGENCIA ARTIFICIAL',
-        sticker: '🏷️ STICKERS',
-        search: '🔍 BÚSQUEDAS',
-        economia: '💰 ECONOMÍA / JUEGOS',
-        gacha: '🎴 GACHA / WAIFUS',
-        nsfw: '🔞 NSFW',
-        profile: '👤 PERFIL',
-        sockets: '⚙️ SOCKETS / CONFIG',
-        utils: '🛠️ UTILIDADES',
-        anime: '🎨 ANIME / ACCIONES',
-        otros: '⚔️ OTROS'
-      }
+┏━━〔 ✦ *INFORMACIÓN* ✦ 〕━━┓
+┃ ◈ *Creador:* ${owner}
+┃ ◈ *Tipo:* ${botType}
+┃ ◈ *Fecha:* ${fecha}
+┃ ◈ *Hora:* ${hora}
+┃ ◈ *Usuarios:* ${users.toLocaleString()}
+┃ ◈ *Comandos:* ${commands.length}
+┗━━━━━━━━━━━━━━━━━━━━━━┛
+
+    ❖ *MENÚ DE COMANDOS* ❖`;
+
+      const catMeta = {
+        info: { emoji: '✦', name: 'INFORMACIÓN' },
+        downloader: { emoji: '📥', name: 'DESCARGAS' },
+        descargas: { emoji: '📥', name: 'DESCARGAS' },
+        fun: { emoji: '🎭', name: 'DIVERSIÓN' },
+        group: { emoji: '👥', name: 'GRUPOS' },
+        grupo: { emoji: '👥', name: 'GRUPOS' },
+        grupos: { emoji: '👥', name: 'GRUPOS' },
+        owner: { emoji: '👑', name: 'OWNER' },
+        ai: { emoji: '🤖', name: 'INTELIGENCIA ARTIFICIAL' },
+        ia: { emoji: '🤖', name: 'INTELIGENCIA ARTIFICIAL' },
+        sticker: { emoji: '🏷️', name: 'STICKERS' },
+        stickers: { emoji: '🏷️', name: 'STICKERS' },
+        search: { emoji: '🔎', name: 'BÚSQUEDAS' },
+        economia: { emoji: '💰', name: 'ECONOMÍA & JUEGOS' },
+        economy: { emoji: '💰', name: 'ECONOMÍA & JUEGOS' },
+        gacha: { emoji: '🎴', name: 'GACHA & WAIFUS' },
+        nsfw: { emoji: '🔞', name: 'NSFW (+18)' },
+        profile: { emoji: '🪪', name: 'PERFIL' },
+        sockets: { emoji: '⚙️', name: 'SOCKETS & CONFIG' },
+        utils: { emoji: '🛠️', name: 'UTILIDADES' },
+        anime: { emoji: '✨', name: 'ANIME & ACCIONES' },
+        otros: { emoji: '⚡', name: 'OTROS' },
+      };
 
       for (const [category, cmds] of Object.entries(categories)) {
-        if (categoryArg && category.toLowerCase() !== categoryArg) continue;
-        const catName = catNamesDS[category] || category.toUpperCase();
-        const emoji = catEmojis[category] || '⚔️';
-        menu += `\n╭─${emoji} *${catName}* ─╮\n`;
+        if (categoryArg && category !== categoryArg) continue;
+        const meta = catMeta[category] || { emoji: '⚡', name: category.toUpperCase() };
+        menu += `\n\n╭━━━〔 ${meta.emoji} *${meta.name}* 〕━━━╮\n`;
         cmds.forEach((cmd) => {
           const aliases = cmd.alias.map((a) => {
-            const aliasClean = a.split(/[\/#!+.\-]+/).pop().toLowerCase()
-            return `*${prefix}${aliasClean}*`
-          }).join(' │ ')
-          menu += `│ 🗡️ ${aliases}${cmd.uso? ` *${cmd.uso}*` : ''}\n│ └─ ${cmd.desc}\n`
-        })
-        menu += `╰──────────────────╯`
+            const aliasClean = a.split(/[\/#!+.\-]+/).pop().toLowerCase();
+            return `*${prefix}${aliasClean}*`;
+          }).join(' • ');
+          const usoClean = cmd.uso ? ` _${cmd.uso.replace(/_/g, '').trim()}_` : '';
+          menu += `┃ ✦ ${aliases}${usoClean}\n┃ ╰▸ ${cmd.desc}\n`;
+        });
+        menu += `╰━━━━━━━━━━━━━━━━━━━━━━╯`;
       }
 
-      menu += `\n\n꒰ "En el cielo y en la tierra, yo soy el único honrado" ꒱\n✧ ${botname} | by ${owner} ✧`;
+      menu +=
+`\n\n╭┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄╮
+┆ ∞ _"En el cielo y en la tierra,_
+┆   _yo soy el único honrado."_
+┆ ✦ *${botname}* • by *${owner}* ✦
+╰┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄╯`;
 
       await sock.sendMessage(msg.chat, {
         image: { url: imageUrl },
@@ -126,8 +127,8 @@ export default {
       }, { quoted: msg });
 
     } catch (e) {
-      console.log(e)
-      await msg.reply('🩸 Error al cargar el menú: ' + e.message);
+      console.log(e);
+      await msg.reply('⚡ Error al cargar el menú: ' + e.message);
     }
   },
 };
