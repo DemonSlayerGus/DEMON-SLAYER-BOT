@@ -22,7 +22,7 @@ export default {
       const imageUrl = 'https://d0mwa043ankuvadx.public.blob.vercel-storage.com/nyx/L0N3zLc.jpeg';
       const owner = 'LORD GUS';
 
-      const canalId = '120363428584260360@newsletter';
+      const canalId = '120363411107378790@newsletter';
       const canalName = '✧ DEMON SLAYER BOT ✧';
 
       const botType = 'Principal';
