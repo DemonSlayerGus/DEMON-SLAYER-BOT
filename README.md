@@ -29,11 +29,30 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/VERSI%C3%93N-2.00-00D4FF?style=for-the-badge&logo=sparkles&logoColor=white&labelColor=0D1117" alt="Version"/>
-  <img src="https://img.shields.io/badge/CREADOR-GUS-8B5CF6?style=for-the-badge&logo=crown&logoColor=white&labelColor=0D1117" alt="Creator"/>
+  <a href="https://wa.me/51926519334?text=Hola%20GUS%2C%20vengo%20desde%20GitHub%20por%20GOJO%20BOT%202.00%20%E2%9A%A1">
+    <img src="https://img.shields.io/badge/CREADOR-GUS-8B5CF6?style=for-the-badge&logo=whatsapp&logoColor=white&labelColor=0D1117" alt="Creator"/>
+  </a>
   <img src="https://img.shields.io/badge/NODE.JS-20%2B-22C55E?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=0D1117" alt="Node.js"/>
   <img src="https://img.shields.io/badge/BAILEYS-MULTI--DEVICE-25D366?style=for-the-badge&logo=whatsapp&logoColor=white&labelColor=0D1117" alt="WhatsApp"/>
   <img src="https://img.shields.io/badge/LICENCIA-MIT-F59E0B?style=for-the-badge&logo=opensourceinitiative&logoColor=white&labelColor=0D1117" alt="MIT"/>
 </p>
+
+<div align="center">
+  <h3>⚡ Únete a la Comunidad & Contacto Directo ⚡</h3>
+  <a href="https://whatsapp.com/channel/0029VbDPchgEAKWO4mMYtC1Q" target="_blank">
+    <img src="https://img.shields.io/badge/%F0%9F%93%A2_CANAL_OFICIAL-SEGUIR_EN_WHATSAPP-00D4FF?style=for-the-badge&logo=whatsapp&logoColor=white&labelColor=0D1117" alt="Canal Oficial WhatsApp"/>
+  </a>
+  &nbsp;
+  <a href="https://chat.whatsapp.com/GWgOZ9NkbyD12Slzz6IxNa" target="_blank">
+    <img src="https://img.shields.io/badge/%F0%9F%91%A5_GRUPO_OFICIAL-UNIRSE_AHORA-8B5CF6?style=for-the-badge&logo=whatsapp&logoColor=white&labelColor=0D1117" alt="Grupo Oficial WhatsApp"/>
+  </a>
+  &nbsp;
+  <a href="https://wa.me/51926519334?text=Hola%20GUS%2C%20vengo%20desde%20GitHub%20por%20GOJO%20BOT%202.00%20%E2%9A%A1" target="_blank">
+    <img src="https://img.shields.io/badge/%F0%9F%91%91_OWNER_GUS-%2B51_926_519_334-F43F5E?style=for-the-badge&logo=whatsapp&logoColor=white&labelColor=0D1117" alt="Contactar a GUS por WhatsApp"/>
+  </a>
+</div>
+
+<br/>
 
 <div align="center">
   <a href="#-características-principales">
@@ -47,6 +66,9 @@
   </a>
   <a href="#-comandos-destacados">
     <img src="https://img.shields.io/badge/%F0%9F%93%9C_COMANDOS-F43F5E?style=flat-square&labelColor=0D1117"/>
+  </a>
+  <a href="#-comunidad-y-contacto">
+    <img src="https://img.shields.io/badge/%F0%9F%92%AC_CONTACTO-25D366?style=flat-square&labelColor=0D1117"/>
   </a>
   <a href="#-licencia">
     <img src="https://img.shields.io/badge/%F0%9F%93%84_LICENCIA-F59E0B?style=flat-square&labelColor=0D1117"/>
@@ -272,6 +294,38 @@ git pull
 > - **No compartas** tu carpeta `Sessions/` ni tu `database.json`: contienen tus credenciales de sesión.
 > - Se recomienda usar un **número secundario** para el bot y no tu número personal principal.
 > - Este proyecto es para fines educativos y uso personal; no nos hacemos responsables del mal uso.
+
+---
+
+## 💬 Comunidad y Contacto
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center" width="33%">
+        <b>📢 Canal Oficial</b><br/>
+        <sub>Noticias, actualizaciones y avisos de GOJO BOT 2.00</sub><br/><br/>
+        <a href="https://whatsapp.com/channel/0029VbDPchgEAKWO4mMYtC1Q" target="_blank">
+          <img src="https://img.shields.io/badge/VER_CANAL-00D4FF?style=for-the-badge&logo=whatsapp&logoColor=white"/>
+        </a>
+      </td>
+      <td align="center" width="33%">
+        <b>👥 Grupo Oficial</b><br/>
+        <sub>Prueba el bot, recibe soporte y pasa el rato</sub><br/><br/>
+        <a href="https://chat.whatsapp.com/GWgOZ9NkbyD12Slzz6IxNa" target="_blank">
+          <img src="https://img.shields.io/badge/ENTRAR_AL_GRUPO-8B5CF6?style=for-the-badge&logo=whatsapp&logoColor=white"/>
+        </a>
+      </td>
+      <td align="center" width="33%">
+        <b>👑 Creador (GUS)</b><br/>
+        <sub>Contacto directo por WhatsApp (+51 926 519 334)</sub><br/><br/>
+        <a href="https://wa.me/51926519334?text=Hola%20GUS%2C%20vengo%20desde%20GitHub%20por%20GOJO%20BOT%202.00%20%E2%9A%A1" target="_blank">
+          <img src="https://img.shields.io/badge/ESCRIBIR_A_GUS-F43F5E?style=for-the-badge&logo=whatsapp&logoColor=white"/>
+        </a>
+      </td>
+    </tr>
+  </table>
+</div>
 
 ---
 
