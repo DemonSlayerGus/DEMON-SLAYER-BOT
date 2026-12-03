@@ -18,7 +18,7 @@ export default {
       let user = await db.getUser(msg.sender)
       const name = user.name || 'Usuario'
 
-      let texto1 = user.metadatos || 'Creado con Bot'
+      let texto1 = user.metadatos || 'GOJO BOT 2.00'
       let texto2 = user.metadatos2 || `@${name}`
 
       // Pack | Autor

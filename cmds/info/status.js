@@ -5,7 +5,7 @@ function getDefaultHostId() {
   if (process.env.HOSTNAME) {
     return process.env.HOSTNAME.split('-')[0]
   }
-  return 'demon-host'
+  return 'gojo-host'
 }
 
 export default {
@@ -26,7 +26,7 @@ export default {
       try { botSettings = await db.getSettings(sock.user.id.split(':')[0] + "@s.whatsapp.net") || {} } catch(e){}
 
       // FORZADO: Ya no jala de la DB
-      const botname = 'DEMON'
+      const botname = 'GOJO BOT 2.00'
       const comandos = botSettings.commandsejecut || '0'
       const userCount = Object.keys(users).length
 
@@ -35,12 +35,12 @@ export default {
       const mins = Math.floor((uptime % 3600) / 60)
 
       const estadoBot =
-`╭─「 🩸 *ESTATUS DEMON* 」
+`╭─「 ⚡ *ESTATUS GOJO BOT 2.00* 」
 │
-│ 👹 *Bot:* ${botname}
+│ 👁️ *Bot:* ${botname}
 │ 👤 *Usuarios:* ${userCount.toLocaleString()}
 │ 👥 *Grupos:* ${registeredGroups.toLocaleString()}
-│ ⚔️ *Cmds Usados:* ${comandos.toLocaleString()}
+│ ⚡ *Cmds Usados:* ${comandos.toLocaleString()}
 │ ⏱️ *Activo:* ${horas}h ${mins}m
 │
 ╰───────────────╯`
@@ -61,7 +61,7 @@ export default {
 
       const message = `${estadoBot}\n\n${estadoServidor}`
       await msg.reply(message)
-      await msg.react("🩸")
+      await msg.react("⚡")
 
     } catch (e) {
       console.log(e)

@@ -52,7 +52,7 @@ export default {
         const views = formatCount(stats.vistas)
         const videoUrl = fixUrl(v.video)
 
-        const caption = `♦ *${i + 1}/10* *${title}*\n*| @${author}* | ♡ ${likes} | ▶ ${views}\n*© Shinobi Bot*`
+        const caption = `♦ *${i + 1}/10* *${title}*\n*| @${author}* | ♡ ${likes} | ▶ ${views}\n*© GOJO BOT 2.00*`
 
         if (videoUrl) {
           album.push({

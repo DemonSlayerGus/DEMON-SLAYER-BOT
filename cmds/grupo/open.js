@@ -17,7 +17,7 @@ function parseTime(str) {
 async function ejecutarAccion(sock, chatId) {
   try {
     await sock.groupSettingUpdate(chatId, 'announcement')
-    await sock.sendMessage(chatId, { text: `🩸 *El grupo ha sido cerrado por Demon Slayer*\nSolo los admins pueden hablar.` })
+    await sock.sendMessage(chatId, { text: `⚡ *El grupo ha sido cerrado por Gojo Bot 2.00*\nSolo los admins pueden hablar.` })
   } catch(e) {
     console.log("Error al cerrar:", e)
   }
@@ -56,9 +56,9 @@ export default {
         await db.updateChat(msg.chat, 'scheduledActions', [])
         if (groupAnnouncement === true) {
           await sock.groupSettingUpdate(msg.chat, 'not_announcement')
-          return sock.sendMessage(msg.chat, { text: `✨ *El grupo ha sido abierto por Demon Slayer*\nTodos pueden hablar.` }, { quoted: msg })
+          return sock.sendMessage(msg.chat, { text: `✨ *El grupo ha sido abierto por Gojo Bot 2.00*\nTodos pueden hablar.` }, { quoted: msg })
         } else {
-          return sock.sendMessage(msg.chat, { text: `⚔️ *El grupo ya está abierto por Demon Slayer*` }, { quoted: msg })
+          return sock.sendMessage(msg.chat, { text: `⚡ *El grupo ya está abierto por Gojo Bot 2.00*` }, { quoted: msg })
         }
       }
       
@@ -66,7 +66,7 @@ export default {
       if (!ms) return sock.sendMessage(msg.chat, { text: `✎ *Formato inválido*\nUsa: 1min, 6h, 2d, 1mes` }, { quoted: msg })
 
       await sock.groupSettingUpdate(msg.chat, 'not_announcement')
-      await sock.sendMessage(msg.chat, { text: `✨ *El grupo ha sido abierto por Demon Slayer*\n⏰ Se cerrará en: *${args[0]}*` }, { quoted: msg })
+      await sock.sendMessage(msg.chat, { text: `✨ *El grupo ha sido abierto por Gojo Bot 2.00*\n⏰ Se cerrará en: *${args[0]}*` }, { quoted: msg })
       await scheduleGroupAction(msg.chat, ms, sock)
     } catch(e) {
       console.log("Error en open:", e)

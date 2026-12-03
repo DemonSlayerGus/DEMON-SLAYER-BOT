@@ -40,7 +40,7 @@ export default {
       }
 
       await sock.sendMessage(msg.chat, {
-        text: `🎥 *DEMON VIDEO* 🥷
+        text: `🎥 *GOJO VIDEO* ⚡
 
 📌 *Título:* ${video.title}
 📺 *Canal:* ${video.channelName || "Desconocido"}

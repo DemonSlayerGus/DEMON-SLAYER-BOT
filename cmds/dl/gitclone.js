@@ -8,15 +8,15 @@ export default {
     const url = args[0]
 
     if (!url) {
-      return msg.reply(`《🩸》 *Uso:*.gitclone https://github.com/usuario/repo\n*Ejemplo:*.gitclone https://github.com/asair3177-cpu/demon-slayer-bot`)
+      return msg.reply(`《⚡》 *Uso:*.gitclone https://github.com/usuario/repo\n*Ejemplo:*.gitclone https://github.com/usuario/gojo-bot`)
     }
 
     if (!url.includes('github.com') &&!url.includes('gitlab.com')) {
-      return msg.reply('《🩸》 Solo acepto links de *GitHub* o *GitLab* ⚔️')
+      return msg.reply('《⚡》 Solo acepto links de *GitHub* o *GitLab* ⚡')
     }
 
     await msg.react('⏳')
-    await msg.reply('《🩸》 *Demon Slayer Bot*\nDescargando repo... espera un momento Tanjiro 😤')
+    await msg.reply('《⚡》 *GOJO BOT 2.00*\nDescargando repo... espera un momento ⚡')
 
     try {
         // Sacamos usuario y repo del link
@@ -46,7 +46,7 @@ export default {
             document: buffer,
             fileName: filename,
             mimetype: 'application/zip',
-            caption: `✅ *Repo descargado con éxito*\n\n📦 *Repo:* ${repo}\n👤 *Usuario:* ${user}\n🔗 *Link:* ${url}\n\n*Enviado por:* Demon Slayer Bot ⚔️`
+            caption: `✅ *Repo descargado con éxito*\n\n📦 *Repo:* ${repo}\n👤 *Usuario:* ${user}\n🔗 *Link:* ${url}\n\n*Enviado por:* GOJO BOT 2.00 ⚡`
           },
           { quoted: msg }
         )

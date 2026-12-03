@@ -12,10 +12,10 @@ export default {
 
     const latency = Date.now() - start
 
-    const pingText = `*╭─「 🩸 PING 」
+    const pingText = `*╭─「 ⚡ PING 」
 │ *Velocidad:* ${latency}ms
 │ *Estado:* ${latency < 200? '🔥 Rápido' : latency < 400? '⚡ Normal' : '🐢 Lento'}
-╰─「 *DEMON BOT* 」*`
+╰─「 *GOJO BOT 2.00* 」*`
 
     // Edita el mensaje
     await sock.sendMessage(msg.chat, { 

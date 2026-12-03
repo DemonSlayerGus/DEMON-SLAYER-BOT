@@ -37,7 +37,7 @@ function normalizePhone(input) {
 
 console.log(chalk.blue.bold('\n INICIANDO SISTEMA...'))
 console.log(chalk.cyan(`
-      Shinobi | Wa Bot
+      GOJO BOT 2.00 | Wa Bot
      Powered by Baileys v6.7.0
 `))
 

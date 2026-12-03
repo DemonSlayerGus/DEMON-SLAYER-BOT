@@ -16,7 +16,7 @@ export default {
       if (packs.find(p => p.name.toLowerCase() === name.toLowerCase())) {
         return msg.reply('《✧》Ya tienes un paquete con ese nombre.')
       }
-      const newPack = { id: Date.now().toString(), lastModified: Date.now().toString(), name, author: `S'ᴛᴇʟʟᴀʀ 🧠 Wᴀʙᴏᴛ`, desc: `Paquete de stickers creado por ${dev}`, stickers: [], spackpublic: 0 }
+      const newPack = { id: Date.now().toString(), lastModified: Date.now().toString(), name, author: `GOJO BOT 2.00 ⚡`, desc: `Paquete de stickers creado por ${dev}`, stickers: [], spackpublic: 0 }
       packs.push(newPack)
       await db.updateStickersPack(msg.sender, 'packs', packs)
       msg.reply(`《✧》El paquete de stickers \`${name}\` ha sido creado exitosamente!

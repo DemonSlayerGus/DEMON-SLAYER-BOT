@@ -22,8 +22,8 @@ export default {
     const botId = sock.user.id.split(':')[0] + "@s.whatsapp.net"
     const botSettings = await db.getSettings(botId)
 
-    const botname = botSettings.namebot || 'Ai Surus'
-    const botname2 = botSettings.namebot2 || 'Surus'
+    const botname = botSettings.namebot || 'GOJO BOT 2.00'
+    const botname2 = botSettings.namebot2 || 'Gojo Bot 2.00'
     const monedas = botSettings.currency || 'BitCoins'
     const banner = botSettings.banner
     const prefijo = botSettings.prefijo
@@ -98,7 +98,7 @@ export default {
       } else {
         await sock.sendMessage(msg.chat, { 
           text: menu.trim(), 
-          linkPreview: link && banner ? (await prepareWAMessageMedia({ image: { url: banner } }, { upload: sock.waUploadToServer, mediaTypeOverride: 'thumbnail-link' }).then(({ imageMessage }) => ({ 'canonical-url': link, 'matched-text': link, title: botname, description: `${botname2}, Built With 💛 By Stellar`, jpegThumbnail: imageMessage?.jpegThumbnail ? Buffer.from(imageMessage.jpegThumbnail) : undefined, highQualityThumbnail: imageMessage || undefined }))) : undefined, 
+          linkPreview: link && banner ? (await prepareWAMessageMedia({ image: { url: banner } }, { upload: sock.waUploadToServer, mediaTypeOverride: 'thumbnail-link' }).then(({ imageMessage }) => ({ 'canonical-url': link, 'matched-text': link, title: botname, description: `${botname2}, Powered By Gojo Bot 2.00`, jpegThumbnail: imageMessage?.jpegThumbnail ? Buffer.from(imageMessage.jpegThumbnail) : undefined, highQualityThumbnail: imageMessage || undefined }))) : undefined, 
           contextInfo: contextBase
         }, { quoted: msg });
       }

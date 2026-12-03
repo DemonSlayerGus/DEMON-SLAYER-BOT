@@ -8,7 +8,7 @@ export default {
     
     if (!query) {
       return sock.sendMessage(msg.key.remoteJid, {
-        text: `《🩸》 *DEMON IA* ⚔️\n\n𖣣ֶㅤ֯⌗ *Uso:* .gemini <tu pregunta>`
+        text: `《⚡》 *GOJO IA* ⚡\n\n𖣣ֶㅤ֯⌗ *Uso:* .gemini <tu pregunta>`
       }, { quoted: msg })
     }
 

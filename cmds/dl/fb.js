@@ -9,7 +9,7 @@ export default {
 
     if (!url ||!url.includes('facebook.com')) {
       return sock.sendMessage(msg.key.remoteJid, {
-        text: `《🩸》 *DEMON FACEBOOK DOWNLOADER* ⚔️
+        text: `《⚡》 *GOJO FACEBOOK DOWNLOADER* ⚡
 
 𖣣ֶㅤ֯⌗ 📌 *Uso:*.fb <link_facebook>
 𖣣ֶㅤ֯⌗ 📌 *Ejemplo:*.fb https://www.facebook.com/share/v/...`

@@ -9,7 +9,7 @@ export default {
 
     if (!query) {
       return sock.sendMessage(msg.key.remoteJid, {
-        text: `《🩸》 *DEMON YTS* ⚔️\n\n𖣣ֶㅤ֯⌗ 📌 *Uso:*.yts <nombre>`
+        text: `《⚡》 *GOJO YTS* ⚡\n\n𖣣ֶㅤ֯⌗ 📌 *Uso:*.yts <nombre>`
       }, { quoted: msg })
     }
 

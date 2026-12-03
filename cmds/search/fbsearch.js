@@ -9,7 +9,7 @@ export default {
 
     if (!query) {
       return sock.sendMessage(msg.key.remoteJid, {
-        text: `《🩸》 *DEMON FB SEARCH* ⚔️\n\n𖣣ֶㅤ֯⌗ 📌 *Uso:*.fbsearch <que_buscar>`
+        text: `《⚡》 *GOJO FB SEARCH* ⚡\n\n𖣣ֶㅤ֯⌗ 📌 *Uso:*.fbsearch <que_buscar>`
       }, { quoted: msg })
     }
 

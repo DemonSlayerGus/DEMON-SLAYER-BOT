@@ -9,7 +9,7 @@ export default {
 
     if (!url ||!url.includes('instagram.com')) {
       return sock.sendMessage(msg.key.remoteJid, {
-        text: `《🩸》 *DEMON INSTAGRAM DOWNLOADER* ⚔️
+        text: `《⚡》 *GOJO INSTAGRAM DOWNLOADER* ⚡
 
 𖣣ֶㅤ֯⌗ 📌 *Uso:*.ig <link_instagram>
 𖣣ֶㅤ֯⌗ 📌 *Ejemplo:*.ig https://www.instagram.com/reel/...

@@ -4,8 +4,8 @@ import moment from 'moment-timezone';
 import { commands } from '../../lib/system/comandos.js';
 
 export default {
-  command: ['allmenu', 'help', 'menu', 'shinobi', 'demon', 'ds'],
-  alias: ['allmenu', 'help', 'menu', 'shinobi', 'demon', 'ds'],
+  command: ['allmenu', 'help', 'menu', 'gojo', 'gojobot'],
+  alias: ['allmenu', 'help', 'menu', 'gojo', 'gojobot'],
   category: 'info',
   desc: 'Muestra el menú completo de GOJO BOT 2.00',
   uso: '[categoria]',
@@ -109,7 +109,7 @@ export default {
         menu += `╰──────────────────╯`
       }
 
-      menu += `\n\n꒰ "La fuerza nace de la voluntad" ꒱\n✧ ${botname} | by ${owner} ✧`;
+      menu += `\n\n꒰ "En el cielo y en la tierra, yo soy el único honrado" ꒱\n✧ ${botname} | by ${owner} ✧`;
 
       await sock.sendMessage(msg.chat, {
         image: { url: imageUrl },

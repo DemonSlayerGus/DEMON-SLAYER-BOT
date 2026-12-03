@@ -8,7 +8,7 @@ export default {
     
     if (!text) {
       return sock.sendMessage(msg.key.remoteJid, {
-        text: `《🩸》 *DEMON GPT* ⚔️\n\n𖣣ֶㅤ֯⌗ *Uso:* .gpt <tu pregunta>`
+        text: `《⚡》 *GOJO GPT* ⚡\n\n𖣣ֶㅤ֯⌗ *Uso:* .gpt <tu pregunta>`
       }, { quoted: msg })
     }
 
@@ -16,9 +16,9 @@ export default {
 
     try {
       // Personalidad propia del bot
-      const prompt = `Eres DEMON BOT, un asistente creado por tu dueño. 
-      Hablas con estilo serio, directo y un poco edgy. 
-      Usas emojis 🩸⚔️ de vez en cuando. 
+      const prompt = `Eres GOJO BOT 2.00, un asistente creado por tu dueño inspirado en Satoru Gojo. 
+      Hablas con estilo confiado, carismático y directo. 
+      Usas emojis ⚡👁️ de vez en cuando. 
       Responde siempre en español y no menciones otras IAs.`
       
       const res = await fetch(`https://api.delirius.online/ia/gptprompt?text=${encodeURIComponent(text)}&prompt=${encodeURIComponent(prompt)}`)
@@ -29,7 +29,7 @@ export default {
       const respuesta = json.data
 
       await sock.sendMessage(msg.key.remoteJid, {
-        text: `《🩸》 *DEMON GPT* ⚔️\n\n${respuesta}`
+        text: `《⚡》 *GOJO GPT* ⚡\n\n${respuesta}`
       }, { quoted: msg })
 
       await sock.sendMessage(msg.key.remoteJid, { react: { text: '✅', key: msg.key } })

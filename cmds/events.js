@@ -88,7 +88,7 @@ export default async (sock, msg) => {
               'canonical-url': botSettings.link,
               'matched-text': botSettings.link,
               title: "˚₊·—̳͟͞͞♡ 𝐖 𝐄 𝐋 𝐂 𝐎 𝐌 𝐄 ₍ᐢ..ᐢ₎♡",
-              description: `${botSettings.namebot2 || 'Shinobi Bot'}`,
+              description: `${botSettings.namebot2 || 'Gojo Bot 2.00'}`,
               jpegThumbnail: imageMessage?.jpegThumbnail? Buffer.from(imageMessage.jpegThumbnail) : undefined
             }))
           ) : undefined;
