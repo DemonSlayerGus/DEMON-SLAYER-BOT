@@ -58,13 +58,13 @@ export default {
           msg.chat,
           asDoc
             ? {
-                document: result.buffer,
+                document: result.media,
                 mimetype: 'audio/mpeg',
                 fileName: `${safeTitle}.mp3`,
                 caption: `🎧 *${result.title || videoTitle || safeTitle}*\n> Calidad: ${result.quality || '320kbps'} • GOJO BOT 2.00`,
               }
             : {
-                audio: result.buffer,
+                audio: result.media,
                 mimetype: 'audio/mpeg',
                 fileName: `${safeTitle}.mp3`,
               },
@@ -148,7 +148,7 @@ ${video.duration ? `┃ ◈ *Duración:* ${video.duration}\n` : ''}${video.views
         const safeTitle = (result.title || video.title).replace(/[\\/:*?"<>|]/g, '').slice(0, 65) || 'audio'
         await sock.sendMessage(
           msg.chat,
-          { audio: result.buffer, mimetype: 'audio/mpeg', fileName: `${safeTitle}.mp3` },
+          { audio: result.media, mimetype: 'audio/mpeg', fileName: `${safeTitle}.mp3` },
           { quoted: msg }
         )
         msg.react('✅').catch(() => {})
