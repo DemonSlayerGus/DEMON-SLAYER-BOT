@@ -29,13 +29,45 @@ export default {
       const categoryArg = args[0]?.toLowerCase();
       const categories = {};
       for (const cmd of commands) {
-        const category = (cmd.category || 'otros').toLowerCase();
+        const category = (cmd.category || 'otros').toLowerCase().replace(/\s*\/\s*$/, '').trim();
         if (!categories[category]) categories[category] = [];
         categories[category].push(cmd);
       }
 
+      const categoryOrder = [
+        'gacha',      // 1ª categoría
+        'economia',   // 2ª categoría
+        'economy',
+        'anime',      // 3ª categoría
+        'stickers',
+        'sticker',
+        'download',
+        'downloader',
+        'descargas',
+        'ia',
+        'ai',
+        'search',
+        'grupo',
+        'group',
+        'grupos',
+        'profile',
+        'info',
+        'utils',
+        'sockets',
+        'fun',
+        'nsfw',
+        'owner',
+        'otros',
+      ];
+
+      const orderedCategories = Object.entries(categories).sort(([a], [b]) => {
+        const idxA = categoryOrder.indexOf(a);
+        const idxB = categoryOrder.indexOf(b);
+        return (idxA === -1 ? 999 : idxA) - (idxB === -1 ? 999 : idxB);
+      });
+
       if (categoryArg && !categories[categoryArg]) {
-        const disponibles = Object.keys(categories).map(c => `*${c}*`).join(' • ');
+        const disponibles = orderedCategories.map(([c]) => `*${c}*`).join(' • ');
         return await msg.reply(
           `╭━━〔 ⚡ *CATEGORÍA NO ENCONTRADA* 〕━━╮\n` +
           `┃ ✦ La categoría *${categoryArg}* no existe.\n` +
@@ -67,6 +99,7 @@ export default {
 
       const catMeta = {
         info: { emoji: '✦', name: 'INFORMACIÓN' },
+        download: { emoji: '📥', name: 'DESCARGAS' },
         downloader: { emoji: '📥', name: 'DESCARGAS' },
         descargas: { emoji: '📥', name: 'DESCARGAS' },
         fun: { emoji: '🎭', name: 'DIVERSIÓN' },
@@ -90,7 +123,7 @@ export default {
         otros: { emoji: '⚡', name: 'OTROS' },
       };
 
-      for (const [category, cmds] of Object.entries(categories)) {
+      for (const [category, cmds] of orderedCategories) {
         if (categoryArg && category !== categoryArg) continue;
         const meta = catMeta[category] || { emoji: '⚡', name: category.toUpperCase() };
         menu += `\n\n╭━━━〔 ${meta.emoji} *${meta.name}* 〕━━━╮\n`;
